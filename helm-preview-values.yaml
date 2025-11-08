@@ -1,0 +1,8 @@
+ingress:
+  enabled: true
+  hostSuffix: ".preview.example.com"
+
+resources:
+  limits:
+    cpu: "500m"
+    memory: "512Mi"

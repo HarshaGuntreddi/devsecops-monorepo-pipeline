@@ -1,0 +1,13 @@
+services:
+  - name: payments
+    path: payments
+    dockerfile: Dockerfile.payments
+    chart: charts/payments
+  - name: search
+    path: search
+    dockerfile: Dockerfile.search
+    chart: charts/search
+  - name: orders
+    path: orders
+    dockerfile: Dockerfile.orders
+    chart: charts/orders

@@ -1,0 +1,54 @@
+name: monorepo-devsecops-shadow
+
+on:
+  push:
+    branches:
+      - main
+      - 'feature/**'
+      - 'release/**'
+  pull_request:
+
+jobs:
+  build-test-sbom:
+    runs-on: ubuntu-latest
+    env:
+      REGISTRY: ghcr.io/your-org
+      SBOM_DIR: sbom
+      REPORT_DIR: reports
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Build services
+        run: |
+          mkdir -p "$SBOM_DIR" "$REPORT_DIR"
+          SERVICES="payments search orders"
+          for s in $SERVICES; do
+            mvn -pl "$s" -am -B clean test
+          done
+
+      - name: Generate SBOM
+        run: |
+          SERVICES="payments search orders"
+          for s in $SERVICES; do
+            mvn -pl "$s" -am -B org.cyclonedx:cyclonedx-maven-plugin:makeAggregateBom               -Dcyclonedx.skip=false               -Dcyclonedx.outputDirectory="$SBOM_DIR"               -Dcyclonedx.projectName="$s"
+          done
+
+      - name: Trivy / Grype stub
+        run: |
+          echo "run image + sbom scans here"
+          touch "$REPORT_DIR/trivy.json"
+
+      - name: Upload security artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: devsecops-reports
+          path: |
+            $SBOM_DIR
+            $REPORT_DIR
